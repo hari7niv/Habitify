@@ -1,4 +1,128 @@
 .App {
+  min-height: 100vh;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.app-shell {
+  padding-left: 240px;
+  min-height: 100vh;
   display: flex;
-  background-color: 	#F8F9FA;
+  flex-direction: column;
+}
+
+.top-header {
+  position: fixed;
+  top: 0;
+  left: 240px;
+  right: 0;
+  height: 64px;
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--card-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-shell);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 32px;
+  gap: 12px;
+}
+
+.theme-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  background-color: var(--bg-surface-lowest);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--bg-surface-container);
+  color: var(--text-primary);
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: 2px solid var(--primary-container);
+  outline-offset: 2px;
+}
+
+.theme-toggle-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.top-header-mobile-left {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+}
+
+.mobile-menu-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-menu-btn:hover {
+  background-color: var(--bg-surface-container);
+}
+
+.header-avatar-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.header-avatar-btn:hover {
+  background-color: var(--primary-container);
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 88px 32px 32px 32px;
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    padding-left: 0;
+  }
+
+  .top-header {
+    left: 0;
+    padding: 0 16px;
+  }
+
+  .top-header-mobile-left {
+    display: flex;
+  }
+
+  .main-content {
+    padding: 80px 16px 24px 16px;
+  }
 }

@@ -1,101 +1,271 @@
-.box {
-    /* Updated background color */
-    background-color: #FFFFFF;
-    border: #DFE6E9 solid 1px;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* More prominent shadow */
-    display: flex; /* Use flexbox to easily put content and button at ends */
-    flex-direction: column; /* Stack content vertically */
-    justify-content: space-between; /* Pushes content up and button down */
-    min-height: 180px;
-    margin-bottom: 30px;
-    margin-top: 25px; /* Ensure a minimum height for consistency */
+.habit-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--bg-surface-lowest);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-xl);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
-.box-content {
-    flex-grow: 1; /* Allows content to take up available space */
+.habit-card:hover {
+  box-shadow: var(--shadow-md);
 }
 
-.box-content h2 {
-    margin-top: 0; /* Remove default top margin for h2 */
-    margin-bottom: 10px;
-    font-size: 30px; /* Slightly smaller font size to match UI */
-    color: #2D3436; /* Darker text */
-    font-weight: 700; /* Slightly bolder */
+.habit-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.box-content p {
-    margin: 5px 0;
-    color: #5c6163; /* Softer text color */
-    font-size:20px; /* Slightly smaller font size */
-    line-height: 1.7;
+.habit-card-meta-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.box-content strong {
-    color: #2d2d2d;
-    font-weight: 500; /* Make labels slightly darker */
+.habit-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.priority {
-    font-weight: 200; /* Bolder */
-    padding: 2px 8px; /* Smaller padding to match tag size */
-    border-radius: 4px; /* Less rounded for a squarer tag look */
-    color: #000000;
-    text-transform: capitalize;
-    font-size: 0.8em; /* Smaller font for the tag */
-}
-
-.priority.low {
-    background-color: #A29BFE; 
-    color:  #2D3436;/* green */
-}
-
-.priority.medium {
-    background-color:  #74B9FF;
-    color: #2D3436; /* yellow/orange */
-}
-
-.priority.high {
-    background-color: #FF7E6D;
-    color: #FFFFFF; /* red */
-}
-
-.box-actions {
-    margin-top: 25px; /* More space above the button */
-    text-align: right;
-    display: flex; /* Use inline-flex to align the button properly */
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px; /* Adds spacing between dropdown and button */
-  margin-top: 25px;
-}
-.box-status select {
-  padding: 8px 16px;
-  border-radius: 6px;
-  line-height: 1;
-  appearance: none; /* Helps normalize dropdown across browsers */
-  box-sizing: border-box;
-}
-
-
-.delete-btn {
-  background-color: #FF7E6D;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9em;
+.category-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-container);
+  color: var(--text-secondary);
+  font-size: 12px;
   font-weight: 500;
-  height: 40px; /* Match dropdown height */
-  display: inline-flex;
+}
+
+.priority-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.priority-badge.low {
+  background-color: var(--bg-surface-high);
+  color: var(--text-secondary);
+}
+
+.priority-badge.medium {
+  background-color: var(--tertiary-fixed);
+  color: var(--on-tertiary-fixed);
+}
+
+.priority-badge.high {
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.habit-icon-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.habit-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text-muted);
+  display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s ease;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.delete-btn:hover {
-    background-color: #d62d2d; /* Darker red on hover */
+.habit-icon-btn .material-symbols-outlined {
+  font-size: 16px;
 }
 
+.habit-icon-btn:hover {
+  background-color: var(--bg-surface-container);
+  color: var(--text-primary);
+}
+
+.habit-icon-btn.danger:hover {
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.habit-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.habit-title.completed {
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+
+.habit-desc {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+.habit-start-date {
+  margin: 6px 0 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.habit-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface-container);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.streak-pill.active {
+  background-color: var(--tertiary-fixed);
+  color: var(--on-tertiary-fixed);
+}
+
+.streak-pill .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.streak-pill.active .material-symbols-outlined {
+  color: var(--tertiary);
+}
+
+.complete-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-xl);
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.complete-toggle-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.complete-toggle-btn.pending {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.complete-toggle-btn.pending:hover {
+  background-color: var(--primary-container);
+}
+
+.complete-toggle-btn.done {
+  background-color: var(--secondary);
+  color: #ffffff;
+}
+
+.complete-toggle-btn.done:hover {
+  opacity: 0.92;
+}
+
+.complete-toggle-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.edit-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edit-form-fields label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.edit-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background-color: var(--bg-surface-low);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+}
+
+.edit-input:focus {
+  background-color: var(--bg-surface-lowest);
+  border-color: var(--primary-container);
+}
+
+.edit-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background-color: var(--bg-surface-low);
+  color: var(--text-primary);
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+}
+
+.edit-textarea:focus {
+  background-color: var(--bg-surface-lowest);
+  border-color: var(--primary-container);
+}
+
+.edit-save-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-lg);
+  border: none;
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.edit-save-btn:hover {
+  background-color: var(--primary);
+}

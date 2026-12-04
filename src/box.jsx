@@ -1,72 +1,227 @@
 import "./css/box.css";
-import React, { useState, useEffect } from 'react';
+import { useState } from "react";
 
-function Box({ _id, habit, description, priority, LastDate, status: initialStatus, onDelete }) {
-  const [status, setStatus] = useState(initialStatus || "pending");
+const PRIORITY_LABELS = {
+  low: "Low Priority",
+  medium: "Medium Priority",
+  high: "High Priority",
+};
 
-  useEffect(() => {
-    const updateStatus = async () => {
-      try {
-        await fetch(`https://habitapp-kmf1.onrender.com/update-status/${_id}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ status }),
-        });
-      } catch (error) {
-        console.error("Failed to update status:", error);
-      }
-    };
+function Box({ habitItem, onToggleToday, onUpdate, onDelete }) {
+  const {
+    _id,
+    title,
+    description,
+    category,
+    priority = "low",
+    startDate,
+    isArchived,
+    completedOnDate,
+    currentStreak = 0,
+    bestStreak = 0,
+  } = habitItem;
 
-    updateStatus();
-  }, [status, _id]);
+  const [isEditing, setIsEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [toggling, setToggling] = useState(false);
+  const [draft, setDraft] = useState({
+    title: title || "",
+    description: description || "",
+    category: category || "General",
+    priority: priority || "low",
+  });
 
-  const getPriorityClass = () => {
-    switch (priority.toLowerCase()) {
-      case 'high': return 'priority high';
-      case 'medium': return 'priority medium';
-      case 'low': return 'priority low';
-      default: return 'priority';
+  const openEdit = () => {
+    setDraft({
+      title: title || "",
+      description: description || "",
+      category: category || "General",
+      priority: priority || "low",
+    });
+    setIsEditing(true);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await onUpdate(_id, draft);
+      setIsEditing(false);
+    } finally {
+      setSaving(false);
     }
   };
 
-  const getStatusStyle = () => {
-    switch (status) {
-      case "pending":
-        return { backgroundColor: "#d0ebff", color: "#084298", border: "2px solid #084298" };
-      case "in-progress":
-        return { backgroundColor: "#fff3cd", color: "#9a7807ff", border: "2px solid #9a7807ff" };
-      case "completed":
-        return { backgroundColor: "#d4edda", color: "#08982aff", border: "2px solid #08982aff" };
-      default:
-        return {};
+  const handleToggle = async () => {
+    setToggling(true);
+    try {
+      await onToggleToday();
+    } finally {
+      setToggling(false);
     }
   };
+
+  const priorityClass = (priority || "low").toLowerCase();
+  const priorityLabel = PRIORITY_LABELS[priorityClass] || "Low Priority";
 
   return (
-    <div className="box">
-      <div className="box-content">
-        <h2>{habit}</h2>
-        <p><strong>Description: </strong>{description}</p>
-        <p><strong>Deadline: </strong>{new Date(LastDate).toLocaleDateString()}</p>
-        <p><strong>Priority: </strong><span className={getPriorityClass()}>{priority}</span></p>
-      </div>
+    <>
+      <div className="habit-card">
+        <div className="habit-card-top">
+          <div className="habit-card-meta-row">
+            <div className="habit-badges">
+              <span className="category-badge">{category || "General"}</span>
+              <span className={`priority-badge ${priorityClass}`}>{priorityLabel}</span>
+            </div>
 
-      <div className="box-actions">
-        <div className="box-status">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} style={getStatusStyle()}>
-            <option value="pending">Pending</option>
-            <option value="in-progress">In Progress</option>
-            <option value="completed">Completed</option>
-          </select>
+            <div className="habit-icon-actions">
+              <button
+                type="button"
+                className="habit-icon-btn"
+                title="Edit habit"
+                aria-label="Edit habit"
+                onClick={openEdit}
+              >
+                <span className="material-symbols-outlined">edit</span>
+              </button>
+              <button
+                type="button"
+                className="habit-icon-btn"
+                title={isArchived ? "Restore" : "Archive"}
+                aria-label={isArchived ? "Restore habit" : "Archive habit"}
+                onClick={() => onUpdate(_id, { isArchived: !isArchived })}
+              >
+                <span className="material-symbols-outlined">
+                  {isArchived ? "unarchive" : "archive"}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="habit-icon-btn danger"
+                title="Delete"
+                aria-label="Delete habit"
+                onClick={onDelete}
+              >
+                <span className="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h2 className={`habit-title ${completedOnDate && !isArchived ? "completed" : ""}`}>
+              {title}
+            </h2>
+            {description && <p className="habit-desc">{description}</p>}
+            {startDate && <p className="habit-start-date">Started {startDate}</p>}
+          </div>
         </div>
 
-        <div className="delete">
-          <button className="delete-btn" onClick={onDelete}>Delete</button>
+        <div className="habit-card-footer">
+          <div className={`streak-pill ${currentStreak > 0 ? "active" : ""}`}>
+            <span className={`material-symbols-outlined ${currentStreak > 0 ? "filled" : ""}`}>
+              local_fire_department
+            </span>
+            <span>
+              {currentStreak}d current · {bestStreak}d best
+            </span>
+          </div>
+
+          {!isArchived && (
+            <button
+              type="button"
+              className={`complete-toggle-btn ${completedOnDate ? "done" : "pending"}`}
+              onClick={handleToggle}
+              disabled={toggling}
+            >
+              <span className="material-symbols-outlined">
+                {completedOnDate ? "check" : "circle"}
+              </span>
+              <span>
+                {toggling
+                  ? "Updating..."
+                  : completedOnDate
+                  ? "Completed Today"
+                  : "Mark Done Today"}
+              </span>
+            </button>
+          )}
         </div>
       </div>
-    </div>
+
+      {isEditing && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby={`edit-title-${_id}`}>
+          <form className="modal-card" onSubmit={handleSave}>
+            <div className="modal-header">
+              <h2 id={`edit-title-${_id}`} className="modal-title">Edit Habit</h2>
+            </div>
+
+            <div className="edit-form-fields">
+              <div>
+                <label htmlFor={`edit-habit-title-${_id}`}>Habit Title</label>
+                <input
+                  id={`edit-habit-title-${_id}`}
+                  className="edit-input"
+                  type="text"
+                  value={draft.title}
+                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor={`edit-habit-desc-${_id}`}>Description</label>
+                <textarea
+                  id={`edit-habit-desc-${_id}`}
+                  className="edit-textarea"
+                  rows={3}
+                  value={draft.description}
+                  onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label htmlFor={`edit-habit-cat-${_id}`}>Category</label>
+                <input
+                  id={`edit-habit-cat-${_id}`}
+                  className="edit-input"
+                  type="text"
+                  value={draft.category}
+                  onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label htmlFor={`edit-habit-prio-${_id}`}>Priority</label>
+                <select
+                  id={`edit-habit-prio-${_id}`}
+                  className="edit-input"
+                  value={draft.priority}
+                  onChange={(e) => setDraft({ ...draft, priority: e.target.value })}
+                >
+                  <option value="low">Low Priority</option>
+                  <option value="medium">Medium Priority</option>
+                  <option value="high">High Priority</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setIsEditing(false)}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="edit-save-btn" disabled={saving}>
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </>
   );
 }
 
